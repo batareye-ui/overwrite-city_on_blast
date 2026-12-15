@@ -49,6 +49,24 @@
       .hero-note{display:none}
     }
   </style>
+  <style>
+    @media (max-width:640px){
+      .topbar.menu-open{mix-blend-mode:normal;color:var(--paper);isolation:auto}
+      .nav{inset:72px 16px auto auto;width:min(292px,calc(100vw - 32px));max-height:calc(100svh - 92px);overflow:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:12px;gap:0;background:var(--acid);color:var(--ink);border:1px solid var(--ink);box-shadow:8px 8px 0 var(--blue);clip-path:none;transform:translateY(-10px) scale(.97);transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s;mix-blend-mode:normal;z-index:15}
+      .nav.open{clip-path:none;transform:translateY(0) scale(1);opacity:1;visibility:visible;pointer-events:auto}
+      .nav:before{content:'ROUTE INDEX // 011';display:block;padding:5px 9px 12px;border-bottom:1px solid rgba(17,18,15,.3);font:9px var(--mono);letter-spacing:.14em;color:var(--blue)}
+      .nav a{display:flex;align-items:center;gap:10px;padding:13px 9px;border-bottom:1px solid rgba(17,18,15,.22);font:20px/1 var(--display);letter-spacing:-.045em}
+      .nav a:before{content:attr(data-index);font:9px var(--mono);letter-spacing:.02em;color:var(--blue)}
+      .nav a:not(.nav-ticket):after{content:'↗';position:static;display:block;width:auto;height:auto;margin-left:auto;background:none;font:14px var(--mono);color:var(--blue);transition:transform .18s}
+      .nav a:not(.nav-ticket):hover:after{width:auto;transform:translate(2px,-2px)}
+      .nav .nav-ticket{justify-content:space-between;margin:12px 0 0;padding:13px 12px;background:var(--ink);color:var(--acid);border:0;font:10px var(--mono);letter-spacing:.08em}
+      .nav .nav-ticket:before{color:var(--acid)}
+      .nav .nav-ticket:after{display:none}
+      .menu-toggle{background:var(--acid);color:var(--ink);border:1px solid var(--ink);box-shadow:3px 3px 0 var(--blue);padding:9px 12px}
+      .topbar.menu-open .menu-toggle{background:var(--blue);color:var(--paper);box-shadow:3px 3px 0 var(--acid)}
+    }
+    @media(prefers-reduced-motion:reduce){.nav{transition:none!important}}
+  </style>
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -56,7 +74,7 @@
     <a class="brand" href="#home" aria-label="Overwrite festival home"><span class="brand-mark">O</span><span>OVERWRITE<br>São Paulo / Brazil</span></a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">MENU <span aria-hidden="true">+</span></button>
     <nav class="nav" id="main-nav" aria-label="Main navigation">
-      <a href="#manifesto">Manifesto</a><a href="#program">Program</a><a href="#wall">Open wall</a><a href="#tickets" class="nav-ticket">Get a pass ↗</a>
+      <a href="#manifesto" data-index="01">Manifesto</a><a href="#program" data-index="02">Program</a><a href="#wall" data-index="03">Open wall</a><a href="#tickets" class="nav-ticket" data-index="04">Get a pass ↗</a>
     </nav>
   </header>
   <main>
@@ -102,11 +120,12 @@
   </main>
   <footer><div class="footer-top"><a class="footer-logo" href="#home">OVER-<br>WRITE</a><div class="footer-links"><div><a href="#manifesto">Manifesto</a><a href="#program">Program</a><a href="#wall">Open wall</a></div><div><a href="#tickets">Contact / tickets</a><a href="#program">Artist lineup ↗</a></div></div></div><div class="footer-bottom"><span>Independent by nature. Together by choice.</span><span>Concept festival / portfolio project</span><span>© OVERWRITE 2027</span></div></footer>
   <script>
-    const menuButton=document.querySelector('.menu-toggle'), nav=document.querySelector('.nav');
-    const topbar=document.querySelector('.topbar');
-    menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');topbar.classList.toggle('menu-open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.innerHTML=open?'CLOSE <span aria-hidden="true">×</span>':'MENU <span aria-hidden="true">+</span>';document.body.style.overflow=open?'hidden':''});
-    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');topbar.classList.remove('menu-open');menuButton.setAttribute('aria-expanded','false');menuButton.innerHTML='MENU <span aria-hidden="true">+</span>';document.body.style.overflow=''}));
-    const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.01,rootMargin:'0px 0px -35px 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+    const menuButton=document.querySelector('.menu-toggle'),nav=document.querySelector('.nav'),topbar=document.querySelector('.topbar');
+    function closeMenu(){nav.classList.remove('open');topbar.classList.remove('menu-open');menuButton.setAttribute('aria-expanded','false');menuButton.innerHTML='MENU +'}
+    menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');topbar.classList.toggle('menu-open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.innerHTML=open?'CLOSE ×':'MENU +'});
+    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menuButton.focus()}});
+    document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!nav.contains(e.target)&&!menuButton.contains(e.target))closeMenu()});    const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.01,rootMargin:'0px 0px -35px 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
     const lineup=document.querySelector('#lineup-grid'), caption=document.querySelector('#day-caption');
     const sets={one:[['BEL<br>+ guests','Writer’s corner<br>São Paulo / BR','BEL'],['Low<br>Pressure','Live set<br>São Paulo / BR','808'],['Open<br>Cypher','All styles<br>All welcome','JAM'],['Paper<br>Trails','Print swap<br>Risograph lab','INK']],two:[['Mural<br>Relay','Live wall<br>Artists / TBA','WALL'],['Deep<br>Cut','DJ set<br>São Paulo / BR','CUT'],['Night<br>Shift','Dance floor<br>Open format','NITE'],['Print<br>Market','Zines + more<br>Independent press','ZINE']]};
     document.querySelectorAll('[role=tab]').forEach((tab,i,all)=>{tab.addEventListener('click',()=>selectDay(tab));tab.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length];selectDay(n);n.focus()}})});
